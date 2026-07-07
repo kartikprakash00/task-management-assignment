@@ -190,7 +190,7 @@ export function DashboardPage() {
       <Navbar onLogout={handleLogout} userName={auth.user?.name} />
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[360px_1fr] lg:px-8">
-        <aside className="h-fit rounded-lg border sticky top-6 border-slate-200 bg-white p-5 shadow-sm dark:border-cyan-900/60 dark:bg-[#111c2f] dark:shadow-cyan-950/20">
+        <aside className="h-fit rounded-lg border lg:sticky lg:top-6 border-slate-200 bg-white p-5 shadow-sm dark:border-cyan-900/60 dark:bg-[#111c2f] dark:shadow-cyan-950/20">
           <h2 className="text-lg font-semibold">{editingTask ? "Edit task" : "Create task"}</h2>
           <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
             <label className="block">
