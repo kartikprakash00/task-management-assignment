@@ -1,8 +1,16 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAppSelector } from "@/store/hooks";
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      Home
-    </div>
-  );
+  const router = useRouter();
+  const token = useAppSelector((state) => state.auth.token);
+
+  useEffect(() => {
+    router.replace(token ? "/dashboard" : "/login");
+  }, [router, token]);
+
+  return <main className="min-h-screen bg-background" />;
 }

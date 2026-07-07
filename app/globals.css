@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
+  --background: #f7f8fb;
   --foreground: #171717;
+}
+
+.dark {
+  --background: #0b1120;
+  --foreground: #f8fafc;
 }
 
 @theme inline {
@@ -12,11 +19,11 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--background);
 }
 
-
+body {
+  color: var(--foreground);
+  background: var(--background);
+}

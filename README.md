@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TaskFlow - Task Management Assignment
+
+A frontend-only task management app built with Next.js, React, TypeScript, Redux Toolkit, Tailwind CSS, and mocked JWT-protected APIs.
 
 ## Getting Started
 
-First, run the development server:
+Create `.env.local`:
+
+```env
+MONGODB_URI="your_mongodb_atlas_connection_string"
+MONGODB_DB="task_management"
+JWT_SECRET="replace-with-a-long-random-secret"
+BCRYPT_SALT_ROUNDS="12"
+JWT_EXPIRES_IN_SECONDS="3600"
+```
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Demo credentials:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+username: test
+password: test123
+```
 
-## Learn More
+You can also create a new account from `/signup`.
 
-To learn more about Next.js, take a look at the following resources:
+## Mock API
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The app uses Next route handlers as an in-app mock API layer:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `POST /api/login` returns a fake JWT-shaped token for the static test user.
+- `POST /api/signup` creates a user and returns a fake JWT-shaped token.
+- `GET /api/tasks` returns the task list.
+- `POST /api/tasks` creates a task.
+- `PUT /api/tasks/:id` updates a task.
+- `DELETE /api/tasks/:id` deletes a task.
 
-## Deploy on Vercel
+Task endpoints require `Authorization: Bearer <token>`. The token is signed with `JWT_SECRET` and includes an expiry claim. Users and tasks are stored in MongoDB when `MONGODB_URI` is configured. Browser auth/task state is also saved to `localStorage` for reload continuity.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/api/*` - mocked JWT and task CRUD endpoints
+- `app/login`, `app/dashboard` - app routes
+- `components/*` - login and dashboard UI
+- `store/*` - Redux Toolkit store, typed hooks, auth slice, and task slice
+- `lib/*` - shared types, mock data, JWT helpers, MongoDB, and persistence
+
+## Quality Commands
+
+```bash
+npm run lint
+npm run build
+npm run test -- --run --coverage
+```
+
+The app is Vercel-ready as a standard Next.js project.
