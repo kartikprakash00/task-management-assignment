@@ -104,6 +104,10 @@ export function DashboardPage() {
   );
   const [draft, setDraft] = useState<TaskDraft>(emptyDraft);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; taskId: string | null }>({
+    isOpen: false,
+    taskId: null,
+  });
 
   useEffect(() => {
     if (!auth.hasHydrated) {
@@ -149,6 +153,11 @@ export function DashboardPage() {
     }),
     [tasks],
   );
+  const taskPendingDelete = useMemo(
+    () => tasks.find((task) => task.id === deleteModal.taskId) ?? null,
+    [deleteModal.taskId, tasks],
+  );
+  const isDeleting = deleteModal.isOpen && tasksState.mutationStatus === "loading";
 
   function resetForm() {
     setDraft(emptyDraft);
@@ -174,6 +183,25 @@ export function DashboardPage() {
       description: task.description,
       status: task.status,
     });
+  }
+
+  function openDeleteModal(taskId: string) {
+    setDeleteModal({ isOpen: true, taskId });
+  }
+
+  function closeDeleteModal() {
+    setDeleteModal({ isOpen: false, taskId: null });
+  }
+
+  function handleConfirmDelete() {
+    if (!deleteModal.taskId) {
+      return;
+    }
+
+    void dispatch(deleteTask(deleteModal.taskId))
+      .unwrap()
+      .then(() => closeDeleteModal())
+      .catch(() => undefined);
   }
 
   function handleLogout() {
@@ -258,7 +286,7 @@ export function DashboardPage() {
           </form>
         </aside>
 
-        <section className="space-y-5">
+        <section className="min-w-0 space-y-5">
           <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-cyan-900/60 dark:bg-[#111c2f] dark:shadow-cyan-950/20">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div>
@@ -297,22 +325,22 @@ export function DashboardPage() {
             </div>
           ) : null}
 
-          <div className="grid gap-4">
+          <div className="grid min-w-0 gap-4">
             {filteredTasks.map((task) => (
-              <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-cyan-900/60 dark:bg-[#111c2f] dark:shadow-cyan-950/20" key={task.id}>
-                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                  <div className="flex-1">
+              <article className="min-w-0 max-w-full rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-cyan-900/60 dark:bg-[#111c2f] dark:shadow-cyan-950/20" key={task.id}>
+                <div className="flex min-w-0 flex-col gap-4 lg:gap-6 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-semibold">{task.title}</h3>
+                      <h3 className="min-w-0 max-w-full break-words text-lg font-semibold [overflow-wrap:anywhere]">{task.title}</h3>
                       <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClasses(task.status)}`}>
                         {statusOptions.find((option) => option.value === task.status)?.label}
                       </span>
                     </div>
-                    <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{task.description}</p>
+                    <p className="mt-3 w-full max-w-full break-all text-sm leading-6 text-slate-600 lg:max-w-2xl dark:text-slate-300">{task.description}</p>
                     <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Updated {formatDate(task.updatedAt)}</p>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 md:justify-end">
+                  <div className="flex max-w-full flex-wrap gap-2 lg:shrink-0 lg:justify-end">
                     <Select
                       onValueChange={(value) =>
                         void dispatch(
@@ -350,7 +378,7 @@ export function DashboardPage() {
                       Edit
                     </Button>
                     <Button
-                      onClick={() => void dispatch(deleteTask(task.id))}
+                      onClick={() => openDeleteModal(task.id)}
                       size="sm"
                       variant="destructive"
                     >
@@ -363,6 +391,33 @@ export function DashboardPage() {
           </div>
         </section>
       </div>
+
+      {deleteModal.isOpen ? (
+        <div
+          aria-labelledby="delete-task-title"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4"
+          role="dialog"
+        >
+          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xl dark:border-cyan-900/60 dark:bg-[#111c2f]">
+            <h2 className="text-lg font-semibold" id="delete-task-title">
+              Delete task?
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              This will permanently delete
+              {taskPendingDelete ? ` "${taskPendingDelete.title}"` : " this task"}. This action cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <Button disabled={isDeleting} onClick={closeDeleteModal} variant="outline">
+                Cancel
+              </Button>
+              <Button disabled={isDeleting} onClick={handleConfirmDelete} variant="destructive">
+                {isDeleting ? "Deleting..." : "Delete task"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }

@@ -165,7 +165,7 @@ describe("app components", () => {
         { status: 200 },
       ),
     );
-    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: "task-2" }), { status: 200 }));
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: "task-1" }), { status: 200 }));
 
     renderWithStore(<DashboardPage />, {
       auth: {
@@ -211,7 +211,11 @@ describe("app components", () => {
     expect(screen.getByText("Existing task")).toBeInTheDocument();
 
     await userEvent.click(screen.getAllByRole("button", { name: /delete/i })[0]);
-    await waitFor(() => expect(screen.queryByText("New task")).not.toBeInTheDocument());
+    expect(screen.getByRole("dialog", { name: /delete task/i })).toBeInTheDocument();
+    expect(screen.getByText(/"Existing task"/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /^delete task$/i }));
+    await waitFor(() => expect(screen.queryByText("Existing task")).not.toBeInTheDocument());
 
     await userEvent.click(screen.getByRole("button", { name: /logout/i }));
     expect(router.replace).toHaveBeenCalledWith("/login");
